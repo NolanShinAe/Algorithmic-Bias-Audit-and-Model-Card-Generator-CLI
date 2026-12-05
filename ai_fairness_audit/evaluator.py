@@ -21,3 +21,21 @@ path = hf_hub_download(
     filename="RandomForest.joblib",
 )
 rf_model = joblib.load(path)
+
+from models import *
+
+#Loading all the models and data
+protected_attributes = [
+    "gender",
+    "state",
+    "income_quartile",
+    "age"
+]
+
+
+test_data = joblib.load("test_split.joblib")
+
+X_test = test_data["X_test"]
+y_test = test_data["y_test"]
+
+protected_data = joblib.load("test_protected.joblib")
