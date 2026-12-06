@@ -273,7 +273,11 @@ def load_report_context(
                     errors="coerce"
                 )
 
-                value = values.max() if metric == "Demographic_Parity_Ratio" else values.max()
+                value = (
+                    values.min()
+                    if metric == "Demographic_Parity_Ratio"
+                    else values.max()
+                )
 
                 status, _ = status_for(
                     metric,

@@ -12,7 +12,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from fairness_metrics import evaluate_model
+from ai_fairness_audit.evaluation.fairness_metrics import evaluate_model
 
 # Default models created by model_training.py
 DEFAULT_MODELS = [
