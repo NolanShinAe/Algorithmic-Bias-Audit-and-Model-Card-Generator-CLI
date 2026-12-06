@@ -1,10 +1,10 @@
 """
-test_cli_and_files.py
+project_testing.py
 
 Pytest suite for the bias-audit CLI and report-generation pipeline.
 
 Run:
-    pytest -q test_cli_and_files.py
+    pytest -q project_testing.py
     pytest -q -m "not network"      # skip HF download tests
 """
 
