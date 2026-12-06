@@ -14,18 +14,26 @@ from huggingface_hub import hf_hub_download
 import joblib
 
 
+
 #Defining the directories for storing the trained models and evaluation results
 model_dir = "models"
 output_dir = "fairness_results"
 
+os.makedirs(output_dir, exist_ok=True)
 
 
 #Download and load rf model from Hugging Face repo
-path = hf_hub_download(
-    repo_id="agunt2020/CLI_bias_audit_model",
-    filename="RandomForest.joblib",
-)
-rf_model = joblib.load(path)
+try:
+    path = hf_hub_download(
+        repo_id="agunt2020/CLI_bias_audit_model",
+        filename="RandomForest.joblib",
+    )
+
+    rf_model = joblib.load(path)
+
+except Exception as e:
+    print(f"Error downloading or loading Random Forest model: {e}")
+    raise
 
 
 
@@ -38,15 +46,18 @@ protected_attributes = [
 ]
 
 
-
 #Loading testing data and protected attributes
-test_data = joblib.load(os.path.join(model_dir, "test_split.joblib"))
+try:
+    test_data = joblib.load(os.path.join(model_dir, "test_split.joblib"))
 
-X_test = test_data["X_test"]
-y_test = test_data["y_test"]
+    X_test = test_data["X_test"]
+    y_test = test_data["y_test"]
 
-protected_data = joblib.load(os.path.join(model_dir, "test_protected.joblib"))
+    protected_data = joblib.load(os.path.join(model_dir, "test_protected.joblib"))
 
+except (FileNotFoundError, KeyError, EOFError, OSError) as e:
+    print(f"Error loading testing data: {e}")
+    raise
 
 
 #Loading the trained models
@@ -77,15 +88,25 @@ for model_name, model in models.items():
 
     for attribute in protected_attributes:
         print(f"Protected attribute: {attribute}")
-        sensitive_features = protected_data[attribute]
 
-        #Calculate fairness and performance metrics using the evaluation function
-        results = evaluate_model(
-            model=model,
-            X_test=X_test,
-            y_test=y_test,
-            sensitive_features=sensitive_features
-        )
+        try:
+            sensitive_features = protected_data[attribute]
+
+            #Calculate fairness and performance metrics using the evaluation function
+            results = evaluate_model(
+                model=model,
+                X_test=X_test,
+                y_test=y_test,
+                sensitive_features=sensitive_features
+            )
+
+        except Exception as e:
+            print(
+                f"Error evaluating {model_name} "
+                f"for {attribute}: {e}"
+            )
+            raise
+
 
         #Save fairness metrics for current model
         all_results.append({
@@ -130,29 +151,34 @@ for model_name, model in models.items():
 #Combing the results into dataframes
 fairness_df = pd.DataFrame(all_results)
 
-#Combining group-level performance results for each protected attribute
-for attribute, results_list in group_results.items():
-
-    #Concatenating the group-level results from all evaluated models
-    attribute_df = pd.concat(
-        results_list,
-        ignore_index=True
-    )
-
-    attribute_df.to_csv(os.path.join(output_dir, f"{attribute}_group_metrics.csv"),
-        index=False
-    )
-
-overall_df = pd.concat(
-    overall_results,
-    ignore_index=True
-)
+overall_df = pd.concat(overall_results, ignore_index=True)
 
 
 #Exporting results to csv
-fairness_df.to_csv(os.path.join(output_dir, "fairness_metrics.csv"), index=False)
+try:
+    fairness_df.to_csv(os.path.join(output_dir, "fairness_metrics.csv"), index=False)
 
-overall_df.to_csv(os.path.join(output_dir, "overall_performance_metrics.csv"), index=False)
+    overall_df.to_csv(os.path.join(output_dir, "overall_performance_metrics.csv"), index=False)
+
+    #Combining group-level performance results for each protected attribute and saving them
+    for attribute, results_list in group_results.items():
+
+        attribute_df = pd.concat(
+            results_list,
+            ignore_index=True
+        )
+
+        attribute_df.to_csv(
+            os.path.join(
+                output_dir,
+                f"{attribute}_group_metrics.csv"
+            ),
+            index=False
+        )
+
+except (OSError, PermissionError) as e:
+    print(f"Error saving evaluation results: {e}")
+    raise
 
 
 
