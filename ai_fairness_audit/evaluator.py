@@ -152,8 +152,6 @@ overall_df = pd.concat(
 #Exporting results to csv
 fairness_df.to_csv(os.path.join(output_dir, "fairness_metrics.csv"), index=False)
 
-group_df.to_csv(os.path.join(output_dir, "group_performance_metrics.csv"), index=False)
-
 overall_df.to_csv(os.path.join(output_dir, "overall_performance_metrics.csv"), index=False)
 
 
@@ -163,9 +161,6 @@ print(f"Results saved in: {output_dir}")
 
 print("\n\nFairness metrics:")
 print(fairness_df)
-
-print("\n\nGroup-level performance:")
-print(group_df)
 
 print("\n\nOverall performance:")
 print(overall_df)
