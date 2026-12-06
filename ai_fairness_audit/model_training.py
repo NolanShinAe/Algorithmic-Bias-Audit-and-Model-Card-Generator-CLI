@@ -38,7 +38,7 @@ from xgboost import XGBClassifier
 #Configuration
 RANDOM_STATE = 42
 TEST_SIZE = 0.20
-DATA_PATH = "../data/processed/admission_cleaned.csv"
+DATA_PATH = "../data/processed/cleaned.csv"
 OUTPUT_DIR = "models"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
