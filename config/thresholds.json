@@ -1,0 +1,18 @@
+{
+    "Demographic_Parity_Ratio": {
+        "pass_min": 0.80,
+        "warn_min": 0.70
+    },
+    "Demographic_Parity_Difference": {
+        "pass_max": 0.10,
+        "warn_max": 0.20
+    },
+    "Equal_Opportunity_Difference": {
+        "pass_max": 0.05,
+        "warn_max": 0.10
+    },
+    "Equalized_Odds_Difference": {
+        "pass_max": 0.10,
+        "warn_max": 0.20
+    }
+}

@@ -1,124 +1,264 @@
-"""
-render_report.py
-
-Renders one audit report PDF per evaluated model
-(LogisticRegression, RandomForest, XGBoost) from the CSV outputs of
-evaluator.py, then converts each to PDF via xhtml2pdf (ReportLab-backed).
-
-Usage:
-    python render_report.py --results fairness_results --outdir reports
-"""
 
 import argparse
-import os
-from datetime import datetime, timezone
+import json
+from pathlib import Path
+from datetime import datetime
 
-from jinja2 import Environment, FileSystemLoader, select_autoescape
+from jinja2 import Environment, FileSystemLoader
+from xhtml2pdf import pisa
 
-from reports_data import load_report_context
-
-# The three models we render one report per model for.
-MODELS_TO_REPORT = ["LogisticRegression", "RandomForest", "XGBoost"]
-
-# Fixed header metadata
-AUDITORS = "Aparajita Reddy Gunturu and Christine Alawode"
-ORGANIZATION = "American University"
+# If using the package structure:
+from ai_fairness_audit.reports.reports_data import load_report_context
 
 
-def render_html(context: dict, template_dir: str = ".",
-                template_name: str = "report_template.html.j2") -> str:
-    env = Environment(
-        loader=FileSystemLoader(template_dir),
-        autoescape=select_autoescape(["html", "xml"]),
-    )
-    template = env.get_template(template_name)
-    return template.render(**context)
+DEFAULT_MODELS = [
+    "LogisticRegression",
+    "RandomForest",
+    "XGBoost",
+]
+
+DEFAULT_METADATA = {
+    "report_prefix": "BAA",
+    "audit_period": "Not specified",
+    "auditors": ["Cam Underwood"],
+    "organization": "American University",
+    "report_owner": "Admissions Analytics",
+}
 
 
-def render_pdf(html_str: str, out_path: str) -> None:
-    from xhtml2pdf import pisa
+def load_metadata(metadata_path=None, metadata_overrides=None):
+    """
+    Load report metadata from a JSON file and apply any
+    metadata overrides supplied by the caller.
+    """
+    metadata = DEFAULT_METADATA.copy()
 
-    with open(out_path, "wb") as f:
-        status = pisa.CreatePDF(
-            src=html_str,
-            dest=f,
-            encoding="utf-8",
+    if metadata_path:
+        metadata_path = Path(metadata_path)
+
+        if not metadata_path.exists():
+            raise FileNotFoundError(
+                f"Metadata file not found: {metadata_path}"
+            )
+
+        with open(metadata_path, "r", encoding="utf-8") as file:
+            file_metadata = json.load(file)
+
+        if not isinstance(file_metadata, dict):
+            raise ValueError("Report metadata must be a JSON object.")
+
+        metadata.update(file_metadata)
+
+    if metadata_overrides:
+        metadata.update(metadata_overrides)
+
+    return metadata
+
+
+def generate_pdf(html_content, output_path):
+    """Convert rendered HTML into a PDF file."""
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(output_path, "wb") as pdf_file:
+        result = pisa.CreatePDF(
+            html_content,
+            dest=pdf_file
         )
-    if status.err:
+
+    if result.err:
         raise RuntimeError(
-            f"xhtml2pdf reported {status.err} error(s) while rendering {out_path}"
+            f"PDF generation failed for {output_path}"
         )
+
+    return output_path
+
+
+def run_reports(
+    results_dir="fairness_results",
+    metadata_path="config/report_metadata.json",
+    output_dir="reports",
+    models=None,
+    metadata_overrides=None,
+    template_path=None,
+    thresholds_path="config/thresholds.json",
+    model_metadata_path="models/model_metadata.json",
+):
+    """
+    Generate one PDF fairness report per selected model.
+
+    Parameters
+    ----------
+    results_dir : str or Path
+        Directory containing evaluator CSV outputs.
+
+    metadata_path : str or Path, optional
+        JSON file containing report metadata.
+
+    output_dir : str or Path
+        Directory where generated PDFs will be saved.
+
+    models : list[str], optional
+        Models to include. Defaults to DEFAULT_MODELS.
+
+    metadata_overrides : dict, optional
+        Metadata values that override JSON configuration.
+
+    template_path : str or Path, optional
+        Location of the Jinja2 HTML template.
+
+    thresholds_path : str or Path, optional
+        JSON file containing fairness thresholds.
+
+    model_metadata_path : str or Path, optional
+        JSON file containing model information.
+
+    Returns
+    -------
+    list[Path]
+        Paths to the generated PDF reports.
+    """
+
+    results_dir = Path(results_dir)
+    output_dir = Path(output_dir)
+
+    if not results_dir.exists():
+        raise FileNotFoundError(
+            f"Results directory not found: {results_dir}"
+        )
+
+    if not results_dir.is_dir():
+        raise NotADirectoryError(
+            f"Results path is not a directory: {results_dir}"
+        )
+
+    models = DEFAULT_MODELS if models is None else models
+
+    if not models:
+        raise ValueError("At least one model must be specified.")
+
+    if template_path is None:
+        template_path = (
+            Path(__file__).parent / "report_template.html.j2"
+        )
+    else:
+        template_path = Path(template_path)
+
+    if not template_path.exists():
+        raise FileNotFoundError(
+            f"Report template not found: {template_path}"
+        )
+
+    metadata = load_metadata(
+        metadata_path=metadata_path,
+        metadata_overrides=metadata_overrides,
+    )
+
+    environment = Environment(
+        loader=FileSystemLoader(str(template_path.parent))
+    )
+
+    template = environment.get_template(template_path.name)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    generated_reports = []
+
+    for model_name in models:
+
+        report_context = load_report_context(
+            results_dir=results_dir,
+            target_model=model_name,
+            metadata=metadata,
+            thresholds_path=thresholds_path,
+            model_metadata_path=model_metadata_path,
+        )
+
+        report_context["report_date"] = datetime.now().strftime(
+            "%Y-%m-%d"
+        )
+
+        html_content = template.render(**report_context)
+
+        report_prefix = metadata.get("report_prefix", "BAA")
+
+        output_path = (
+            output_dir /
+            f"{report_prefix}-{model_name}-fairness-report.pdf"
+        )
+
+        generated_path = generate_pdf(
+            html_content,
+            output_path
+        )
+
+        generated_reports.append(generated_path)
+
+        print(f"Generated report: {generated_path}")
+
+    return generated_reports
+
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--results", default="fairness_results",
-                    help="Directory containing evaluator.py CSV outputs")
-    ap.add_argument("--model-meta", default="models/model_metadata.json")
-    ap.add_argument("--outdir", default="reports",
-                    help="Directory to write per-model PDFs into")
-    ap.add_argument("--report-id-prefix", default="BAA-2026-014",
-                    help="Report ID prefix; the model name is appended")
-    ap.add_argument("--audit-period", default="N/A")
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser(
+        description="Generate PDF fairness assessment reports."
+    )
 
-    os.makedirs(args.outdir, exist_ok=True)
+    parser.add_argument(
+        "--results-dir",
+        default="fairness_results",
+        help="Directory containing fairness evaluation CSV files."
+    )
 
-    # One timestamp for the whole run, so all three reports agree.
-    generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    parser.add_argument(
+        "--metadata",
+        default="config/report_metadata.json",
+        help="Path to the report metadata JSON."
+    )
 
-    # Reuse the intermediate HTML dir for debugging
-    html_dir = os.path.join(args.outdir, "html")
-    os.makedirs(html_dir, exist_ok=True)
+    parser.add_argument(
+        "--thresholds",
+        default="config/thresholds.json",
+        help="Path to the fairness thresholds JSON."
+    )
 
-    summary = []
+    parser.add_argument(
+        "--model-metadata",
+        default="models/model_metadata.json",
+        help="Path to the model metadata JSON."
+    )
 
-    for model_name in MODELS_TO_REPORT:
-        print(f"\nRendering report for {model_name} ...")
+    parser.add_argument(
+        "--output-dir",
+        default="reports",
+        help="Directory where PDF reports will be saved."
+    )
 
-        context = load_report_context(
-            results_dir=args.results,
-            model_metadata_path=args.model_meta,
-            report_id=f"{args.report_id_prefix}-{model_name}",
-            audit_period=args.audit_period,
-            target_model=model_name,          # <-- NEW: pin the model
-            generated_override=generated,     # <-- NEW: shared timestamp
-            auditors=AUDITORS,                # <-- NEW
-            organization=ORGANIZATION,        # <-- NEW
-        )
+    parser.add_argument(
+        "--models",
+        nargs="+",
+        default=DEFAULT_MODELS,
+        help="Models to generate reports for."
+    )
 
-        html = render_html(context)
+    parser.add_argument(
+        "--template",
+        default=None,
+        help="Optional path to a custom Jinja2 HTML template."
+    )
 
-        # Save intermediate HTML for debugging
-        html_path = os.path.join(html_dir, f"bias_audit_report_{model_name}.html")
-        with open(html_path, "w", encoding="utf-8") as f:
-            f.write(html)
+    args = parser.parse_args()
 
-        # Final PDF
-        pdf_path = os.path.join(args.outdir, f"bias_audit_report_{model_name}.pdf")
-        render_pdf(html, pdf_path)
-
-        status = context["overall_status"]
-        summary.append({
-            "model": model_name,
-            "pdf": pdf_path,
-            "status": status,
-            "failing": context["failing_attributes"],
-            "warning": context["warning_attributes"],
-        })
-        print(f"  -> {pdf_path}  [{status}]")
-
-    # Print a run summary
-    print("\n================ RUN SUMMARY ================")
-    for row in summary:
-        extra = ""
-        if row["failing"]:
-            extra = f" failing: {', '.join(row['failing'])}"
-        elif row["warning"]:
-            extra = f" warning: {', '.join(row['warning'])}"
-        print(f"{row['model']:20s} {row['status']:8s} {row['pdf']}{extra}")
-
-    print("\nAll reports written to:", args.outdir)
+    run_reports(
+        results_dir=args.results_dir,
+        metadata_path=args.metadata,
+        thresholds_path=args.thresholds,
+        model_metadata_path=args.model_metadata,
+        output_dir=args.output_dir,
+        models=args.models,
+        template_path=args.template,
+    )
 
 
 if __name__ == "__main__":

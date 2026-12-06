@@ -1,0 +1,14 @@
+{
+    "report_id": "BAA-2026-014",
+    "report_prefix": "BAA",
+    "audit_period": "2026 Academic Admissions Cycle",
+    "auditors": ["Aparajita Reddy Gunturu", "Christine Alawode"],
+    "organization": "American University",
+    "report_owner": "Admissions Analytics",
+    "task": "Binary classification: admit / do not admit",
+    "dataset": {
+        "name": "College Admissions",
+        "records": "N/A",
+        "target": "admission_status"
+    }
+}
