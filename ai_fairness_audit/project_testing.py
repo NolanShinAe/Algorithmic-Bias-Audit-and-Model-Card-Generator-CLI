@@ -10,8 +10,6 @@ Run:
 
 from __future__ import annotations
 
-import os
-import shutil
 import sys
 from pathlib import Path
 
@@ -144,14 +142,14 @@ def template_file(tmp_path: Path) -> Path:
 # ---------------------------------------------------------------------------
 class TestRenderReportCLI:
     def test_defaults(self, monkeypatch):
-        from render_report import MODELS_TO_REPORT, AUDITORS, ORGANIZATION
+        from ai_fairness_audit.reports.render_report import MODELS_TO_REPORT, AUDITORS, ORGANIZATION
         assert MODELS_TO_REPORT == ["LogisticRegression", "RandomForest", "XGBoost"]
         assert "Aparajita Reddy Gunturu" in AUDITORS
         assert "Christine Alawode" in AUDITORS
         assert ORGANIZATION == "American University"
 
     def test_help_exits_zero(self, capsys):
-        import render_report
+        from ai_fairness_audit.reports import render_report
         with pytest.raises(SystemExit) as exc:
             sys.argv = ["render_report.py", "--help"]
             render_report.main()
@@ -161,12 +159,12 @@ class TestRenderReportCLI:
         assert "--outdir" in captured.out
 
     def test_missing_results_dir_raises(self, tmp_path):
-        from reports_data import load_report_context
+        from ai_fairness_audit.reports.reports_data import load_report_context
         with pytest.raises(FileNotFoundError):
             load_report_context(results_dir=str(tmp_path / "does_not_exist"))
 
     def test_unknown_target_model_raises(self, synthetic_fairness_results):
-        from reports_data import load_report_context
+        from ai_fairness_audit.reports.reports_data import load_report_context
         with pytest.raises(ValueError, match="target_model"):
             load_report_context(
                 results_dir=str(synthetic_fairness_results),
@@ -179,7 +177,7 @@ class TestRenderReportCLI:
 # ---------------------------------------------------------------------------
 class TestReportContext:
     def test_context_has_required_keys(self, synthetic_fairness_results):
-        from reports_data import load_report_context
+        from ai_fairness_audit.reports.reports_data import load_report_context
         ctx = load_report_context(
             results_dir=str(synthetic_fairness_results),
             target_model="RandomForest",
@@ -196,7 +194,7 @@ class TestReportContext:
             assert key in ctx, f"missing context key: {key}"
 
     def test_context_pins_target_model(self, synthetic_fairness_results):
-        from reports_data import load_report_context
+        from ai_fairness_audit.reports.reports_data import load_report_context
         ctx = load_report_context(
             results_dir=str(synthetic_fairness_results),
             target_model="XGBoost",
@@ -205,7 +203,7 @@ class TestReportContext:
         assert ctx["model"]["name"] == "XGBoost"
 
     def test_context_uses_shared_timestamp(self, synthetic_fairness_results):
-        from reports_data import load_report_context
+        from ai_fairness_audit.reports.reports_data import load_report_context
         ts = "2026-12-06 15:33 UTC"
         ctx = load_report_context(
             results_dir=str(synthetic_fairness_results),
@@ -215,7 +213,7 @@ class TestReportContext:
         assert ctx["generated"] == ts
 
     def test_all_attributes_present(self, synthetic_fairness_results):
-        from reports_data import load_report_context
+        from ai_fairness_audit.reports.reports_data import load_report_context
         ctx = load_report_context(
             results_dir=str(synthetic_fairness_results),
             target_model="RandomForest",
@@ -226,7 +224,7 @@ class TestReportContext:
         }
 
     def test_overall_status_pass_when_all_within_thresholds(self, synthetic_fairness_results):
-        from reports_data import load_report_context
+        from ai_fairness_audit.reports.reports_data import load_report_context
         ctx = load_report_context(
             results_dir=str(synthetic_fairness_results),
             target_model="RandomForest",
@@ -246,7 +244,7 @@ class TestReportContext:
         ] = 0.55
         df.to_csv(fm, index=False)
 
-        from reports_data import load_report_context
+        from ai_fairness_audit.reports.reports_data import load_report_context
         ctx = load_report_context(
             results_dir=str(synthetic_fairness_results),
             target_model="XGBoost",
@@ -255,7 +253,7 @@ class TestReportContext:
         assert "Gender" in ctx["failing_attributes"]
 
     def test_performance_percentages(self, synthetic_fairness_results):
-        from reports_data import load_report_context
+        from ai_fairness_audit.reports.reports_data import load_report_context
         ctx = load_report_context(
             results_dir=str(synthetic_fairness_results),
             target_model="XGBoost",
@@ -271,8 +269,8 @@ class TestReportContext:
 # ---------------------------------------------------------------------------
 class TestRenderHTML:
     def test_renders_all_variables(self, synthetic_fairness_results, template_file, tmp_path):
-        from reports_data import load_report_context
-        from render_report import render_html
+        from ai_fairness_audit.reports.reports_data import load_report_context
+        from ai_fairness_audit.reports.render_report import render_html
 
         ctx = load_report_context(
             results_dir=str(synthetic_fairness_results),
@@ -298,7 +296,7 @@ class TestRenderHTML:
 # ---------------------------------------------------------------------------
 class TestPdfGeneration:
     def test_render_pdf_creates_nonempty_file(self, tmp_path):
-        from render_report import render_pdf
+        from ai_fairness_audit.reports.render_report import render_pdf
 
         html = "<html><body><h1>Smoke test</h1><p>Hello PDF.</p></body></html>"
         out = tmp_path / "smoke.pdf"
@@ -307,7 +305,7 @@ class TestPdfGeneration:
         assert out.stat().st_size > 1000  # not an empty PDF
 
     def test_three_pdfs_created(self, synthetic_fairness_results, template_file, tmp_path, monkeypatch):
-        import render_report as rr
+        from ai_fairness_audit.reports import render_report as rr
 
         # Capture the ORIGINAL function BEFORE patching.
         original = rr.render_html
@@ -377,7 +375,7 @@ class TestThresholds:
         (0.50, "fail"),
     ])
     def test_dir_thresholds(self, value, expected):
-        from reports_data import status_for
+        from ai_fairness_audit.reports.reports_data import status_for
         st, _ = status_for("Demographic_Parity_Ratio", value)
         assert st == expected
 
@@ -387,12 +385,12 @@ class TestThresholds:
         (0.30, "fail"),
     ])
     def test_dpd_thresholds(self, value, expected):
-        from reports_data import status_for
+        from ai_fairness_audit.reports.reports_data import status_for
         st, _ = status_for("Demographic_Parity_Difference", value)
         assert st == expected
 
     def test_worst_status_ordering(self):
-        from reports_data import worst_status
+        from ai_fairness_audit.reports.reports_data import worst_status
         assert worst_status(["pass", "pass"]) == "pass"
         assert worst_status(["pass", "warning"]) == "warning"
         assert worst_status(["warning", "fail", "pass"]) == "fail"
