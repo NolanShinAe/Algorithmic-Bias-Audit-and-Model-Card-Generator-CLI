@@ -1,9 +1,0 @@
-These are the instructions to run the audit_cli.py file. 
-
-Run this command (template) in the terminal: 
-python audit_cli.py --data CollegeAdmissions_data.csv --model [model name] --sensitive-features [dataset column(s)] --output-format [file type] --output ./my_audit_report.[file type]
-
-Where: 
-- Model name can be dinov2-pytorch-base-v1.tar.gz, gemma-4-transformers-gemma-4-12b-v2.tar.gz, mistral-pytorch-7b-instruct-v0.1-hf-v1.tar.gz, qwen-3-transformers-0.6b-v1.tar.gz or the deepseek model (not downloaded yet)
-- Dataset columns can be any dataset you want to test the model bias on. It can be one or several. 
-- File type is either pdf, html, or json
