@@ -59,7 +59,7 @@ Article 10 separately requires that training, validation, and testing data be re
 
 **Data.** Gen Z college admissions, target label admitted (1) / not admitted (0); favorable outcome = admitted. Protected attributes were **excluded from model features** and used only for evaluation. This was a fairness-through-unawareness design, which means any disparity the audit surfaces is attributable to *proxy* features (GPA, test scores, essay scores, etc.) rather than direct use of protected attributes.
 
-**Models compared.** Three candidate models were evaluated on the same held-out split: LogisticRegression (interpretable baseline), RandomForest (stable ensemble), and XGBoost (high-performance ensemble). The fairness findings for all three are reported in Appendix A; this brief focuses on XGBoost, which .
+**Models compared.** Three candidate models were evaluated on the same held-out split: LogisticRegression (interpretable baseline), RandomForest (stable ensemble), and XGBoost (high-performance ensemble). The fairness findings for all three are reported in Appendix A; this brief focuses on XGBoost, which reveals potentially hidden disparities (such as intersectional bias) because of gradient boosting.
 
 ## 4. Findings — Quantitative Fairness Results
 
@@ -69,14 +69,14 @@ All metrics are computed with Fairlearn's `MetricFrame` on the held-out evaluati
 
 | Protected attribute | DIR | DPD | Eq. opportunity | Eq. odds | Status |
 |---|---|---|---|---|---|
-| Gender (ref: Other) | 0.994 | 0.006 | 0.002 | 0.017 | ✓ Pass |
-| State (ref: New York) | 0.994 | 0.005 | 0.005 | 0.031 | ✓ Pass |
-| Socioeconomic status (ref: Q4_highest) | 0.997 | 0.003 | 0.002 | 0.016 | ✓ Pass |
-| Age at application (ref: 17) | 0.994 | 0.006 | 0.004 | 0.036 | ✓ Pass |
+| Gender (ref: Other) | 0.997 | 0.003 | 0.001 | 0.01 | ✓ Pass |
+| State (ref: New York) | 0.994 | 0.006 | 0.006 | 0.021 | ✓ Pass |
+| Socioeconomic status (ref: Q4_highest) | 0.999 | 0.001 | 0.001 | 0.007 | ✓ Pass |
+| Age at application (ref: 17) | 0.995 | 0.005 | 0.003 | 0.03 | ✓ Pass |
 
 ### 4.2 The findings that matter
 
-**Finding 1 — Gender parity.** The DIR of **0.994** indicates the lowest-selecting gender group is selected at 99.4% the rate of the highest-selecting group ("Other"). The DPD of 0.006 means the largest selection-rate gap between any two gender groups is 0.6 percentage points. *Interpretation:* the model does not meaningfully differentiate on gender, which is consistent with the fairness-through-unawareness design and indicates that none of the non-protected features acts as a strong gender proxy in this dataset. Note that the "Other" group is small (three groups evaluated; "Other" is the reference), so its point estimates should be re-checked in Appendix B against the bootstrap CI.
+**Finding 1 — Gender parity.** The DIR of **0.997** indicates the lowest-selecting gender group is selected at 99.7% the rate of the highest-selecting group ("Other"). The DPD of 0.003 means the largest selection-rate gap between any two gender groups is 0.3 percentage points. *Interpretation:* the model does not meaningfully differentiate on gender, which is consistent with the fairness-through-unawareness design and indicates that none of the non-protected features acts as a strong gender proxy in this dataset. Note that the "Other" group is small (three groups evaluated; "Other" is the reference), so its point estimates should be re-checked in Appendix B.
 
 **Finding 2 — State parity.** The DIR of **0.994** and DPD of 0.005 indicate no material state-level selection disparity across the 10 evaluated states. *Interpretation:* admissions outcomes are not systematically state-dependent in the model's predictions, which is expected for a model trained without state as a feature and in the absence of strong state-correlated proxies.
 
