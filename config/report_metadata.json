@@ -1,14 +1,15 @@
 {
-    "report_id": "BAA-2026-014",
-    "report_prefix": "BAA",
-    "audit_period": "2026 Academic Admissions Cycle",
-    "auditors": ["Aparajita Reddy Gunturu", "Christine Alawode"],
-    "organization": "American University",
-    "report_owner": "Admissions Analytics",
-    "task": "Binary classification: admit / do not admit",
-    "dataset": {
-        "name": "College Admissions",
-        "records": "N/A",
-        "target": "admission_status"
+  "report_id": "BAA-2026-9328",
+  "report_prefix": "CSC493",
+  "audit_period": "2026 Academic Admissions Cycle",
+  "auditors": ["Aparajita Reddy Gunturu", "Christine Alawode"],
+  "organization": "American University",
+  "report_owner": "Admissions Analytics",
+  "task": "Binary classification: Admit / Do Not Admit",
+  "favorable_outcome": "admitted = 1",
+  "dataset": {
+    "name": "College Admissions",
+    "records": 1000000,
+    "target": "admission_status"
     }
 }

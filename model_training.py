@@ -1,6 +1,5 @@
 """
 Model training on the cleaned college-admissions dataset.
-
 Trains three pipelines:
     - Logistic Regression
     - Random Forest
@@ -10,16 +9,9 @@ Saves:
     - Fitted pipelines              -> models/<name>.joblib
     - Test split (X_test, y_test)   -> models/test_split.joblib
     - Protected attrs for test rows -> models/test_protected.joblib
-
-Fairness evaluation is intentionally NOT performed here. A separate
-script (fairness_evaluation.py) should load the artifacts above.
 """
 
 import os
-import warnings
-
-warnings.filterwarnings("ignore")
-
 import joblib
 import numpy as np
 import pandas as pd
@@ -32,6 +24,7 @@ from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, recall_score
+from sklearn.base import clone
 from xgboost import XGBClassifier
 
 
@@ -69,10 +62,14 @@ df["income_quartile"] = pd.qcut(
     labels=["Q1_lowest", "Q2", "Q3", "Q4_highest"],
 ).astype(str)
 
-protected_cols = ["gender", "state", "income_quartile", "age"]
+protected_cols = ["age", "gender", "state", "income_quartile"]
 
-drop_for_training = ["student_id", "admission_status"] + protected_cols
-feature_cols = [c for c in df.columns if c not in drop_for_training]
+protected_source_cols = ["age", "gender", "state", "family_income"]
+
+drop_for_training = (["student_id", "admission_status"] + protected_source_cols)
+
+feature_cols = [c for c in df.columns
+                if c not in drop_for_training]
 
 X = df[feature_cols].copy()
 y = df["admission_status"].copy()
@@ -183,12 +180,10 @@ except Exception as e:
 
 
 
-#6. Train, sanity-check, and save each pipeline
-summary_rows = []
-
+#6. Train and save each pipeline
 for name, model in models.items():
     print(f"\n=== Training {name} ===")
-    pipe = Pipeline(steps=[("preprocess", preprocessor), ("model", model)])
+    pipe = Pipeline(steps=[("preprocess", clone(preprocessor)), ("model", model)])
     pipe.fit(X_train, y_train)
 
     #Sanity check: overall test metrics only (no fairness / group breakdown)
@@ -200,13 +195,6 @@ for name, model in models.items():
     print(f"  test accuracy   : {acc:.4f}")
     print(f"  test selection  : {sel_rate:.4f}")
     print(f"  test TPR (recall): {tpr:.4f}")
-
-    summary_rows.append({
-        "Model": name,
-        "Accuracy": acc,
-        "SelectionRate": sel_rate,
-        "TPR": tpr,
-    })
 
     #Save the fitted pipeline for the fairness-evaluation script
     out_path = os.path.join(OUTPUT_DIR, f"{name}.joblib")

@@ -6,7 +6,8 @@ from fairlearn.metrics import (
     equalized_odds_difference,
     selection_rate,
     true_positive_rate,
-    false_negative_rate
+    false_negative_rate,
+    count
 )
 
 from sklearn.metrics import accuracy_score
@@ -52,6 +53,7 @@ def evaluate_model (model, X_test, y_test, sensitive_features):
 
         #Define the metrics to calculate
         metrics = {
+            "count": count,
             "selection_rate": selection_rate,
             "true_positive_rate": true_positive_rate,
             "false_negative_rate": false_negative_rate,

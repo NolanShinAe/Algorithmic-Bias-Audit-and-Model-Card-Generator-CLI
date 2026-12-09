@@ -1,116 +1,85 @@
-
-
 """
-Generic dataset preprocessing for the AI Fairness Audit CLI.
-
-The script does not assume a particular dataset or column naming scheme.
+Generic dataset preprocessing for CLI.
 The user specifies the target, protected attributes, and identifier columns.
-
-The cleaned dataset retains all original columns so that a separate
-model-training script can perform dataset-specific feature engineering.
 """
 
-import argparse
 from pathlib import Path
-
 import pandas as pd
 
-
+#Loading a CSV dataset and performing basic validation
 def load_dataset(input_path):
-    """Load a CSV dataset and perform basic validation."""
+
     input_path = Path(input_path)
 
     if not input_path.exists():
         raise FileNotFoundError(f"Dataset not found: {input_path}")
-
     if not input_path.is_file():
         raise ValueError(f"Input path is not a file: {input_path}")
 
     try:
         df = pd.read_csv(input_path)
-    except pd.errors.EmptyDataError as exc:
-        raise ValueError("The input CSV file is empty.") from exc
-    except pd.errors.ParserError as exc:
-        raise ValueError(f"Could not parse the CSV file: {exc}") from exc
+    except pd.errors.EmptyDataError as e:
+        raise ValueError("The input CSV file is empty.") from e
+    except pd.errors.ParserError as e:
+        raise ValueError(f"Could not parse the CSV file: {e}") from e
 
     if df.empty:
         raise ValueError("The dataset contains no rows.")
-
     if len(df.columns) != len(set(df.columns)):
         raise ValueError("The dataset contains duplicate column names.")
 
     return df
 
 
+#Validating and checking that columns do not overlap
 def validate_columns(df, target_column, protected_columns, id_columns):
-    """Check that all requested columns exist and do not overlap."""
+
     requested = [target_column] + protected_columns + id_columns
 
     missing = [column for column in requested if column not in df.columns]
     if missing:
-        raise ValueError(
-            f"The following requested columns were not found: {missing}"
-        )
+        raise ValueError(f"The following requested columns were not found: {missing}")
 
     if len(protected_columns) != len(set(protected_columns)):
         raise ValueError("Protected attribute columns must be unique.")
-
     if len(id_columns) != len(set(id_columns)):
         raise ValueError("Identifier columns must be unique.")
 
     if target_column in protected_columns or target_column in id_columns:
-        raise ValueError(
-            "The target column cannot also be a protected attribute "
-            "or identifier."
-        )
+        raise ValueError("The target column cannot also be a protected attribute or identifier.")
 
     overlap = set(protected_columns) & set(id_columns)
     if overlap:
-        raise ValueError(
-            f"Columns cannot be both protected attributes and identifiers: "
-            f"{sorted(overlap)}"
-        )
+        raise ValueError(f"Columns cannot be both protected attributes and identifiers: {sorted(overlap)}")
 
 
+
+#Preparing a dataset for our model training and the fairness evaluation
 def preprocess_data(
-    input_path,
-    target_column,
-    protected_columns=None,
-    id_columns=None,
-    output_dir="processed",
-    missing_protected="drop",
-):
-    """
-    Prepare a dataset for model training and fairness evaluation.
+        input_path,
+        target_column,
+        protected_columns=None,
+        id_columns=None,
+        output_dir="processed",
+        missing_protected="drop",):
 
-    Rows with missing target values are always removed.
-    Missing protected values are either dropped or treated as an error.
-    Missing predictive-feature values are retained for downstream
-    model pipelines to impute.
-    """
+
     protected_columns = protected_columns or []
     id_columns = id_columns or []
 
     df = load_dataset(input_path)
 
-    validate_columns(
-        df,
-        target_column,
-        protected_columns,
-        id_columns,
-    )
+    validate_columns(df, target_column, protected_columns, id_columns,)
 
     if missing_protected not in {"drop", "error"}:
-        raise ValueError(
-            "missing_protected must be either 'drop' or 'error'."
-        )
+        raise ValueError("missing_protected must be either 'drop' or 'error'.")
 
     original_rows = len(df)
 
-    # Remove rows without a known target.
+    #Removing rows without a target
     df = df.dropna(subset=[target_column]).copy()
 
-    # Protected attributes must be available for group fairness analysis.
+    #Protected attributes must be available for group fairness analysis
     if protected_columns:
         missing_protected_rows = df[protected_columns].isna().any(axis=1)
 
@@ -118,48 +87,38 @@ def preprocess_data(
             count = int(missing_protected_rows.sum())
 
             if missing_protected == "error":
-                raise ValueError(
-                    f"{count} rows have missing protected attribute values. "
-                    "Use --missing-protected drop to remove them."
-                )
+                raise ValueError(f"{count} rows have missing protected attribute values. "
+                                 "Use --missing-protected drop to remove them.")
 
             df = df.loc[~missing_protected_rows].copy()
 
     if df.empty:
-        raise ValueError(
-            "No rows remain after removing missing target/protected values."
-        )
+        raise ValueError("No rows remain after removing missing target/protected values.")
 
-    # Reset index so all exported files have matching row order.
+    #Resetting the index so all exported files have matching row order
     df = df.reset_index(drop=True)
 
-    # Identify predictive features automatically.
-    excluded_columns = (
-        [target_column] + protected_columns + id_columns
-    )
-    feature_columns = [
-        column for column in df.columns
-        if column not in excluded_columns
-    ]
+    #Identifying the predictive features
+    excluded_columns = ([target_column] + protected_columns + id_columns)
+
+    feature_columns = [column for column in df.columns
+                       if column not in excluded_columns]
 
     if not feature_columns:
-        raise ValueError(
-            "No predictive features remain after excluding the target, "
-            "protected attributes, and identifiers."
-        )
+        raise ValueError("No predictive features remain after excluding the target, "
+                         "protected attributes, and identifiers.")
 
-    # Create output directory.
+    #Creating an output directory
     output_path = Path(output_dir)
     output_path.mkdir(parents=True, exist_ok=True)
 
-    # Keep every original column in this file.
+    #Keeping every original column in this file
     cleaned_path = output_path / "cleaned.csv"
     df.to_csv(cleaned_path, index=False)
 
-    # Export separate components, preserving row alignment.
+    #Saving predictive feature(s), protected column(s), id column(s), and target feature
     features_path = output_path / "features.csv"
     target_path = output_path / "target.csv"
-
     df[feature_columns].to_csv(features_path, index=False)
     df[[target_column]].to_csv(target_path, index=False)
 
@@ -173,7 +132,7 @@ def preprocess_data(
         identifiers_path = output_path / "identifiers.csv"
         df[id_columns].to_csv(identifiers_path, index=False)
 
-    # Print a concise preprocessing summary.
+    #Printing a preprocessing summary
     removed_rows = original_rows - len(df)
 
     print("\nPreprocessing completed successfully.")
@@ -205,65 +164,4 @@ def preprocess_data(
         "identifiers": identifiers_path,
         "rows_original": original_rows,
         "rows_retained": len(df),
-        "feature_columns": feature_columns,
-    }
-
-
-def main():
-    parser = argparse.ArgumentParser(
-        description="Preprocess a dataset for AI fairness auditing."
-    )
-
-    parser.add_argument(
-        "--input",
-        required=True,
-        help="Path to the input CSV dataset.",
-    )
-
-    parser.add_argument(
-        "--target",
-        required=True,
-        help="Name of the target/outcome column.",
-    )
-
-    parser.add_argument(
-        "--protected",
-        nargs="*",
-        default=[],
-        help="Protected attribute columns, separated by spaces.",
-    )
-
-    parser.add_argument(
-        "--id-columns",
-        nargs="*",
-        default=[],
-        help="Identifier columns to exclude from predictive features.",
-    )
-
-    parser.add_argument(
-        "--output-dir",
-        default="processed",
-        help="Directory where processed files will be saved.",
-    )
-
-    parser.add_argument(
-        "--missing-protected",
-        choices=["drop", "error"],
-        default="drop",
-        help="How to handle rows with missing protected attributes.",
-    )
-
-    args = parser.parse_args()
-
-    preprocess_data(
-        input_path=args.input,
-        target_column=args.target,
-        protected_columns=args.protected,
-        id_columns=args.id_columns,
-        output_dir=args.output_dir,
-        missing_protected=args.missing_protected,
-    )
-
-
-if __name__ == "__main__":
-    main()
+        "feature_columns": feature_columns}

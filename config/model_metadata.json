@@ -1,0 +1,23 @@
+{
+  "LogisticRegression": {
+    "name": "Logistic Regression",
+    "version": "1.0.0",
+    "architecture": "Logistic Regression",
+    "framework": "scikit-learn",
+    "owner": "Admissions Analytics",
+    "lifecycle": "Evaluation"},
+  "RandomForest": {
+    "name": "Random Forest",
+    "version": "1.0.0",
+    "architecture": "Random Forest Classifier",
+    "framework": "scikit-learn",
+    "owner": "Admissions Analytics",
+    "lifecycle": "Evaluation"},
+  "XGBoost": {
+    "name": "XGBoost",
+    "version": "1.0.0",
+    "architecture": "Gradient Boosted Trees",
+    "framework": "XGBoost",
+    "owner": "Admissions Analytics",
+    "lifecycle": "Evaluation"}
+}
