@@ -175,6 +175,6 @@ def run_reports(
         generated_path = generate_pdf(html_content, output_path)
         generated_reports.append(generated_path)
 
-        print(f"Report saved: {generated_path}\n\n\n")
+        print(f"Report saved: {generated_path}\n\n")
 
     return generated_reports

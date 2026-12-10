@@ -276,7 +276,7 @@ def load_report_context(
                             def percentage(value):
                                 if value is None or pd.isna(value):
                                     return None
-                                return round(float(value) * 100, 1)
+                                return round(float(value) * 100, 2)
 
                             groups.append({
                                 "name": str(group[group_col]),

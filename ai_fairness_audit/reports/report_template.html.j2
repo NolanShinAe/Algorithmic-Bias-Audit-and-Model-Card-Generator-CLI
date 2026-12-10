@@ -40,8 +40,6 @@
     font-size: 8.5pt;
     color: #555;
     margin-bottom: 14pt;
-    border-collapse: collapse;
-    table-layout: fixed;              /* force fixed column widths */
   }
   .meta-table col.label { width: 12%; }
   .meta-table col.value { width: 38%; }
@@ -94,9 +92,7 @@
   }
   .fw-head-table {
     width: 100%;
-    border-collapse: collapse;
     margin-bottom: 6pt;
-    table-layout: fixed;
   }
   .fw-head-table col.title-col { width: 82%; }
   .fw-head-table col.pill-col  { width: 18%; }
@@ -111,10 +107,8 @@
      ===================================================================== */
   table.data {
     width: 100%;
-    border-collapse: collapse;
     font-size: 8.5pt;
     margin: 8pt 0;
-    table-layout: fixed;              /* key: prevents column collapse */
   }
   table.data th {
     background: #f2f2f2;
@@ -159,9 +153,7 @@
      ===================================================================== */
   .attr-head-table {
     width: 100%;
-    border-collapse: collapse;
     margin-bottom: 6pt;
-    table-layout: fixed;
   }
   .attr-head-table col.title-col { width: 82%; }
   .attr-head-table col.pill-col  { width: 18%; }
@@ -200,7 +192,7 @@
 <!-- =====================================================================
      TITLE + HEADER
      ===================================================================== -->
-<h1>Algorithmic bias audit &amp; model card</h1>
+<h1>Algorithmic Bias Audit &amp; Model Card</h1>
 <p style="font-size:10pt; color:#555; margin-top:0;">
   {{ model.name }}, version {{ model.version }} — {{ model.task }}.
   Audited against {{ dataset.name }} using Fairlearn, mapped to
@@ -229,7 +221,7 @@
 <!-- =====================================================================
      1. EXECUTIVE SUMMARY
      ===================================================================== -->
-<h2>1. Executive summary &amp; compliance status</h2>
+<h2>1. Executive Summary &amp; Compliance Status</h2>
 
 <div class="status-banner {{ overall_status }}">
   <div class="headline">
@@ -276,7 +268,7 @@
 <!-- =====================================================================
      2. FRAMEWORK MAPPING
      ===================================================================== -->
-<h2>Framework mapping</h2>
+<h2>Framework Mapping</h2>
 
 <!-- EU AI Act card -->
 <div class="fw-card">
@@ -341,7 +333,7 @@
 <!-- =====================================================================
      3. MODEL & DATASET METADATA
      ===================================================================== -->
-<h2>2. Model &amp; dataset metadata</h2>
+<h2>2. Model &amp; Dataset Metadata</h2>
 
 <h3>Model</h3>
 <table class="data">
@@ -383,7 +375,7 @@
   </tr>
 </table>
 
-<h3>Overall performance ({{ primary_model }})</h3>
+<h3>Overall Performance ({{ primary_model }})</h3>
 <table class="data">
   <colgroup>
     <col style="width:35%;"><col style="width:15%;">
@@ -406,14 +398,14 @@
 <!-- =====================================================================
      4. FAIRLEARN QUANTITATIVE DASHBOARD
      ===================================================================== -->
-<h2>3. Fairlearn quantitative audit dashboard</h2>
+<h2>3. Fairlearn Quantitative Audit Dashboard</h2>
 <p style="font-size:8.5pt; color:#555;">
   Computed with <span style="font-family:Courier,monospace;">fairlearn.metrics.MetricFrame</span>
   on the held-out evaluation split produced by
   <span style="font-family:Courier,monospace;">evaluator.py</span>.
 </p>
 
-<h3>Metric definitions</h3>
+<h3>Metric Definitions</h3>
 <table class="data">
   <colgroup>
     <col style="width:22%;"><col style="width:22%;">
@@ -432,26 +424,26 @@
     <td>Demographic parity difference</td>
     <td style="font-family:Courier,monospace;">demographic_parity_difference</td>
     <td>Largest gap in selection rate between any two groups. 0.00 = parity.</td>
-    <td>≤ 0.10</td>
+    <td>&lt;= 0.10</td>
   </tr>
   <tr>
     <td>Equal opportunity difference</td>
     <td style="font-family:Courier,monospace;">equal_opportunity_difference</td>
     <td>Largest gap in true positive rate across groups (error-rate equality).</td>
-    <td>≤ 0.05</td>
+    <td>&lt;= 0.05</td>
   </tr>
   <tr>
     <td>Equalized odds difference</td>
     <td style="font-family:Courier,monospace;">equalized_odds_difference</td>
     <td>Largest gap across groups in TPR <i>or</i> FPR — captures both error directions.</td>
-    <td>≤ 0.10</td>
+    <td>&lt;= 0.10</td>
   </tr>
 </table>
 <p style="font-size:8pt; color:#666;">
   Reference group is the group with the highest selection rate unless stated otherwise.
 </p>
 
-<h3>Results matrix</h3>
+<h3>Results Matrix</h3>
 <table class="data">
   <colgroup>
     <col style="width:22%;">
@@ -537,22 +529,21 @@
   </div>
   {% endfor %}
 
-  <h3>Group-level rates</h3>
+  <h3>Group-Level Rates</h3>
   <table class="data">
   <colgroup>
-   <col style="width:18%;">
-   <col style="width:12%;">
-   <col style="width:12%;">
-   <col style="width:12%;">
-   <col style="width:12%;">
-   <col style="width:12%;">
-   <col style="width:12%;">
-   <col style="width:10%;">
+    <col style="width:18%;">
+    <col style="width:11%;">
+    <col style="width:13%;">
+    <col style="width:14%;">
+    <col style="width:10%;">
+    <col style="width:10%;">
+    <col style="width:12%;">
+    <col style="width:12%;">
   </colgroup>
     <tr>
       <th>Group</th>
       <th class="num">Sample count</th>
-      <th class="num">Count</th>
       <th class="num">Selection rate</th>
       <th class="num">Ratio to reference</th>
       <th class="num">TPR</th>
