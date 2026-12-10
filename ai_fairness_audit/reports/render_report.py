@@ -18,7 +18,7 @@ from ai_fairness_audit.reports.reports_data import load_report_context
 DEFAULT_TEMPLATE = Path(__file__).with_name("report_template.html.j2")
 
 DEFAULT_METADATA = {
-    "report_prefix": "BAA",
+    "report_prefix": "ABC",
     "audit_period": "Not specified",
     "auditors": [],
     "organization": "Not specified",
@@ -169,12 +169,12 @@ def run_reports(
         report_context["report_date"] = datetime.now().strftime("%Y-%m-%d")
         html_content = template.render(**report_context)
 
-        report_prefix = metadata.get("report_prefix", "BAA")
+        report_prefix = metadata.get("report_prefix", "ABC")
         output_path = (output_dir / f"{report_prefix}-{model_name}-fairness-report.pdf")
 
         generated_path = generate_pdf(html_content, output_path)
         generated_reports.append(generated_path)
 
-        print(f"Report saved: {generated_path}")
+        print(f"Report saved: {generated_path}\n\n\n")
 
     return generated_reports

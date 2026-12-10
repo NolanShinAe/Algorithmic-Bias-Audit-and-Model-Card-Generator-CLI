@@ -281,10 +281,10 @@ def load_report_context(
                             groups.append({
                                 "name": str(group[group_col]),
                                 "is_reference": (group[group_col] == reference_group),
-                                "n": (
+                                "count": (
                                     int(group["count"])
-                                    if "count" in group
-                                    and pd.notna(group["count"])
+                                    if "count" in group.index
+                                       and pd.notna(group["count"])
                                     else None),
                                 "selection_rate_pct": percentage(selection_rate),
                                 "ratio_to_reference": (round(ratio, 2)
@@ -351,7 +351,7 @@ def load_report_context(
         if value is None or pd.isna(value):
             return None
 
-        return round(float(value) * 100, 1)
+        return round(float(value) * 100, 2)
 
     performance = {
         "accuracy": overall_percentage("accuracy"),
@@ -380,33 +380,41 @@ def load_report_context(
 
     #Assemble final report context
     report_metadata = {
-        "report_id": metadata.get("report_id", "BAA-2026-XXX"),
+        "report_id": metadata.get("report_id", "ABC-XXXX-XXXX"),
         "audit_period": metadata.get("audit_period", "Not specified"),
         "auditors": ", ".join(metadata.get("auditors", [])),
-        "organization": metadata.get("organization", ""),}
+        "organization": metadata.get("organization", "Not specified"),
+        "report_classification": metadata.get("report_classification", "Internal, confidential")}
 
     context = {
         **report_metadata,
 
         "generated": (generated_override or pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M UTC")),
 
-        "model": {"name": model_metadata.get("name", primary_model),
-                  "version": model_metadata.get("version", "1.0.0"),
-                  "architecture": model_metadata.get("architecture", primary_model),
-                  "framework": model_metadata.get("framework", "Not specified"),
-                  "task": metadata.get("task", "Binary classification"),
-                  "owner": metadata.get("report_owner", model_metadata.get("owner", "Not specified")),
-                  "lifecycle": metadata.get("lifecycle", "Pre-deployment validation")},
-        "favourable_outcome": metadata.get("favorable_outcome", "Not specified"),
-        "dataset": metadata.get("dataset", model_metadata.get("dataset", {"name": "Not specified",
-                                                                      "records": "N/A",
-                                                                      "target": "Not specified"})),
+        "model": {
+            "name": model_metadata.get("name", primary_model),
+            "version": model_metadata.get("version", "Not specified"),
+            "architecture": model_metadata.get("architecture", primary_model),
+            "framework": model_metadata.get("framework", "Not specified"),
+            "task": metadata.get("task", "Not specified"),
+            "owner": metadata.get("report_owner", model_metadata.get("owner", "Not specified")),
+            "lifecycle": model_metadata.get("lifecycle", "Not specified"),},
+        "favorable_outcome": metadata.get("favorable_outcome", "Not specified"),
+        "report_prefix": metadata.get("report_prefix", "ABC"),
+        "report_owner": metadata.get("report_owner", "Not specified"),
+        "report_classification": metadata.get("report_classification", "Internal, confidential"),
+        "dataset": metadata.get("dataset",
+            {"name": "Not specified",
+             "records": "N/A",
+             "target": "Not specified"}),
+
         "overall_status": overall_status,
         "failing_attributes": failing_attrs,
         "warning_attributes": warning_attrs,
         "attribute_blocks": attribute_blocks,
         "performance": performance,
         "all_models": sorted(available_models),
-        "primary_model": primary_model}
+        "primary_model": primary_model,
+    }
 
     return context

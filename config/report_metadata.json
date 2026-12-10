@@ -4,8 +4,9 @@
   "audit_period": "2026 Academic Admissions Cycle",
   "auditors": ["Aparajita Reddy Gunturu", "Christine Alawode"],
   "organization": "American University",
+  "report_classification": "Internal",
   "report_owner": "Admissions Analytics",
-  "task": "Binary classification: Admit / Do Not Admit",
+  "task": "Binary classification: admit/do not admit",
   "favorable_outcome": "admitted = 1",
   "dataset": {
     "name": "College Admissions",

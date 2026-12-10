@@ -218,11 +218,11 @@
   </tr>
   <tr>
     <td><b>Generated</b></td><td>{{ generated }}</td>
-    <td><b>Organization</b></td><td>{{ organization }}</td>
+    <td><b>Organization</b></td><td>{{ organization | default('Not specified', true) }}</td>
   </tr>
   <tr>
     <td><b>Audit period</b></td><td>{{ audit_period }}</td>
-    <td><b>Classification</b></td><td>Internal, confidential</td>
+    <td><b>Classification</b></td><td>{{ report_classification | default('Internal, confidential', true) }}</td>
   </tr>
 </table>
 
@@ -539,17 +539,20 @@
 
   <h3>Group-level rates</h3>
   <table class="data">
-    <colgroup>
-      <col style="width:22%;">
-      <col style="width:12%;">
-      <col style="width:14%;">
-      <col style="width:12%;">
-      <col style="width:12%;">
-      <col style="width:12%;">
-      <col style="width:16%;">
-    </colgroup>
+  <colgroup>
+   <col style="width:18%;">
+   <col style="width:12%;">
+   <col style="width:12%;">
+   <col style="width:12%;">
+   <col style="width:12%;">
+   <col style="width:12%;">
+   <col style="width:12%;">
+   <col style="width:10%;">
+  </colgroup>
     <tr>
       <th>Group</th>
+      <th class="num">Sample count</th>
+      <th class="num">Count</th>
       <th class="num">Selection rate</th>
       <th class="num">Ratio to reference</th>
       <th class="num">TPR</th>
@@ -561,6 +564,9 @@
     <tr class="{{ 'reference' if g.is_reference else '' }}">
       <td>
         {{ g.name }}{% if g.is_reference %} <i>(reference)</i>{% endif %}
+      </td>
+      <td class="num">
+      {{ "{:,.0f}".format(g.count) if g.count is not none else '—' }}
       </td>
       <td class="num">
         {{ g.selection_rate_pct if g.selection_rate_pct is not none else '—' }}{% if g.selection_rate_pct is not none %}%{% endif %}

@@ -87,7 +87,7 @@ def build_parser():
     #Report
     report_parser = subparsers.add_parser(
         "report",
-        description="Generate PDF fairness audit reports.")
+        description="Generate PDF fairness audit reports summarising fairness evaluation results.")
     add_report_arguments(report_parser)
 
     report_parser.set_defaults(func=handle_report)
@@ -104,30 +104,32 @@ def add_preprocess_arguments(parser):
     parser.add_argument(
         "--target",
         required=True,
-        help="Name of the target/outcome column.")
+        help="Name of the target/outcome column to be predicted.")
 
     parser.add_argument(
         "--protected",
         nargs="*",
         default=[],
-        help="Protected attribute columns, separated by spaces.")
+        help="Name of protected attribute(s) columns, separated by spaces.")
 
     parser.add_argument(
         "--id-columns",
         nargs="*",
         default=[],
-        help="Identifier columns to exclude from predictive features.")
+        help="Name of identifier column(s) to exclude from predictive features,"
+             " separated by spaces.")
 
     parser.add_argument(
         "--output-dir",
         default="data/processed",
-        help="Directory where processed files will be saved.")
+        help="Name of directory where processed files will be saved.")
 
     parser.add_argument(
         "--missing-protected",
         choices=["drop", "error"],
         default="drop",
-        help="How to handle rows with missing protected attributes.")
+        help="How to handle rows with missing protected attributes. "
+             "'drop' removes those rows; 'error' stops preprocessing.")
 
 
 
@@ -137,25 +139,25 @@ def add_evaluation_arguments(parser):
     parser.add_argument(
         "--model-dir",
         default="models",
-        help="Directory containing trained models and test artifacts.")
+        help="Name of directory containing models and test data.")
 
     parser.add_argument(
         "--output-dir",
         default="fairness_results",
-        help="Directory where evaluation CSV files will be saved.")
+        help="Name of directory where fairness evaluation CSV files will be saved.")
 
     parser.add_argument(
         "--protected",
         nargs="*",
         default=None,
-        help=("Protected attributes to evaluate. "
+        help=("Name of protected attributes to evaluate, separated by spaces. "
               "If omitted, all columns in test_protected.joblib are used."))
 
     parser.add_argument(
         "--models",
         nargs="+",
         default=DEFAULT_MODELS,
-        help="Model names to evaluate.")
+        help="Name of model(s) to evaluate, separated by spaces.")
 
 
 
@@ -165,39 +167,42 @@ def add_report_arguments(parser):
     parser.add_argument(
         "--results-dir",
         default="fairness_results",
-        help="Directory containing fairness evaluation CSV files.")
+        help="Name of directory containing fairness evaluation CSV files.")
 
     parser.add_argument(
         "--metadata",
         default=None,
-        help="Optional JSON report metadata file")
+        help="Path to a JSON file containing report details.")
 
     parser.add_argument(
         "--thresholds",
         default=None,
-        help="Optional JSON fairness thresholds file.")
+        help="Path to a JSON file defining the pass and warning "
+            "thresholds for fairness metrics.")
 
     parser.add_argument(
         "--model-metadata",
         default=None,
-        help="Optional JSON file containing model information.")
+        help="Path to a JSON file containing model details.")
 
     parser.add_argument(
         "--output-dir",
         default="reports",
-        help="Directory where PDF reports will be saved.")
+        help="Name of directory where PDF reports will be saved.")
 
     parser.add_argument(
         "--models",
         nargs="+",
         default=None,
-        help="Models to generate reports for."
+        help="Name of the model(s) for which PDF reports should be generated."
+             "If omitted, reports are generated for all models found in the evaluation results."
     )
 
     parser.add_argument(
         "--template",
         default=None,
-        help="Optional path to a custom Jinja2 HTML template.")
+        help="Path to a custom Jinja2 HTML template used to format the PDF reports."
+             "If omitted, the default report template is used.")
 
 
 #Main
