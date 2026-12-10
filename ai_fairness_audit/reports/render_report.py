@@ -58,29 +58,17 @@ def discover_models(results_dir):
     fairness_path = Path(results_dir) / "fairness_metrics.csv"
 
     if not fairness_path.exists():
-        raise FileNotFoundError(
-            f"Fairness metrics file not found: {fairness_path}"
-        )
+        raise FileNotFoundError(f"Fairness metrics file not found: {fairness_path}")
 
     fairness_df = pd.read_csv(fairness_path)
 
     if "Model" not in fairness_df.columns:
-        raise ValueError(
-            "fairness_metrics.csv must contain a 'Model' column."
-        )
+        raise ValueError("fairness_metrics.csv must contain a 'Model' column.")
 
-    models = (
-        fairness_df["Model"]
-        .dropna()
-        .astype(str)
-        .unique()
-        .tolist()
-    )
+    models = (fairness_df["Model"].dropna().astype(str).unique().tolist())
 
     if not models:
-        raise ValueError(
-            "No model names were found in fairness_metrics.csv."
-        )
+        raise ValueError("No model names were found in fairness_metrics.csv.")
 
     return models
 

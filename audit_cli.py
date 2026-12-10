@@ -194,14 +194,14 @@ def add_report_arguments(parser):
         "--models",
         nargs="+",
         default=None,
-        help="Name of the model(s) for which PDF reports should be generated."
+        help="Name of the model(s) for which PDF reports should be generated. "
              "If omitted, reports are generated for all models found in the evaluation results."
     )
 
     parser.add_argument(
         "--template",
         default=None,
-        help="Path to a custom Jinja2 HTML template used to format the PDF reports."
+        help="Path to a custom Jinja2 HTML template used to format the PDF reports. "
              "If omitted, the default report template is used.")
 
 
