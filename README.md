@@ -49,6 +49,8 @@ the model), the user will see whether the model complies, partially complies, or
 they defined.
 
 ## Project Structure
+The following directory tree outlines the organization of the project and summarizes the purpose of its
+main files and directories.
 ```
 Algorithmic-Bias-Audit-and-Model-Card-Generator-CLI
 ├── README.md
@@ -102,6 +104,30 @@ Algorithmic-Bias-Audit-and-Model-Card-Generator-CLI
     ├── CSC493-RandomForest-fairness-report.pdf
     └── CSC493-XGBoost-fairness-report.pdf
 ```
+
+| File/Directory                   | Description                                                                                                                  |
+|----------------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| ai_fairness_audit/               | Contains the modules responsible for data preprocessing, model evaluation, fairness calculations, and PDF report generation. |
+| ai_fairness_audit/evaluation/    | Contains the model evaluation and fairness metrics files.                                                                    |
+| evaluator.py                     | Evaluates models with fairness metrics across protected attributes.                                                          |
+| fairness_metrics.py              | Defines the function to calculate the selected statistical fairness metrics.                                                 |
+| ai_fairness_audit/preprocessing/ | Contains the files for preparing and cleaning the datasets before evaluation.                                                |
+| preprocess.py                    | Cleans and separates the dataset.                                                                                            |
+| ai_fairness_audit/reports/       | Contains the files used to prepare and generate the PDF reports.                                                             |
+| render_report.py                 | Renders the fairness assessment reports.                                                                                     |
+| report_template.html.j2          | Defines the HTML template used to format the generated reports.                                                              |
+| reports_data.py                  | Builds the context dictionary to be used for the reports.                                                                    |
+| audit_cli.py                     | Main entry point for running the algorithmic fairness audit through the command line.                                        |
+| config/                          | Contains the JSON configuration files for model metadata, report metadata, and fairness thresholds.                          |
+| data/                            | Stores the raw and processed datasets used for model training and evaluation.                                                |
+| fairness_results/                | Stores the CSV files containing overall performance metrics, fairness metrics, and group-level results.                      |
+| model_training.py                | Contains the code used to train the ML models.                                                                               |
+| models/                          | Stores the trained ML models and test data files.                                                                            |
+| policy_brief/                    | Contains the policy brief presenting the model comparison findings and recommendations.                                      |
+| reports/                         | Stores the generated PDF fairness assessment reports for each model.                                                         |
+| README.md                        | Provides an overview of the project, installation instructions and configuration details.                                    |
+
+
 
 ## Installation
 
