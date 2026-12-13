@@ -110,10 +110,14 @@ Algorithmic-Bias-Audit-and-Model-Card-Generator-CLI
 ## Demo
 
 ## Definitions
-* Accuracy: The percentage of model predictions that correctly match with the true outcome.
-* Selection Rate: The percentage of applicants that got selected.
-* True Positive Rate (TPR): Percentage of qualified applicants correctly identified.
-* False Negative Rate (FNR): Percentage of qualified applicants incorrectly rejected.
+| Feature                      | Definition                                                                                                       |
+|------------------------------|------------------------------------------------------------------------------------------------------------------|
+| Accuracy                     | The percentage of model predictions that correctly match with the true outcome                                   |
+| Selection Rate               | The percentage of applicants that got selected                                                                   |
+| True Positive Rate (TPR)     | Percentage of qualified applicants correctly identified                                                          |
+| False Negative Rate (FNR)    | Percentage of qualified applicants incorrectly rejected                                                          |
+| Command Line Interface (CLI) | Text-based program that lets users interact with a software application by typing texts (commands) into a window |
+
 
 Fairness Metrics: 
   * Disparate Impact Ratio (DIR): Measures the ratio of favorable outcomes (e.g., approval rates) received by an unprivileged group compared to a privileged/reference group.
