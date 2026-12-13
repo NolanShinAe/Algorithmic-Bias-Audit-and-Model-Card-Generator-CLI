@@ -104,6 +104,7 @@ Algorithmic-Bias-Audit-and-Model-Card-Generator-CLI
     ├── CSC493-RandomForest-fairness-report.pdf
     └── CSC493-XGBoost-fairness-report.pdf
 ```
+Descriptions of the files and folders in project structure.
 
 | File/Directory                   | Description                                                                                                                  |
 |----------------------------------|------------------------------------------------------------------------------------------------------------------------------|
@@ -127,9 +128,13 @@ Algorithmic-Bias-Audit-and-Model-Card-Generator-CLI
 | reports/                         | Stores the generated PDF fairness assessment reports for each model.                                                         |
 | README.md                        | Provides an overview of the project, installation instructions and configuration details.                                    |
 
-
-
 ## Installation
+Follow the steps below to download the project and install its dependencies.
+1. Clone the GitHub repository to your local machine: `git clone https://github.com/NolanShinAe/Algorithmic-Bias-Audit-and-Model-Card-Generator-CLI.git`
+2. Navigate into the project directory: `cd Algorithmic-Bias-Audit-and-Model-Card-Generator-CLI`
+3. Create a Python virtual environment to manage project dependencies:  macOS/Linux: `python3 -m venv .venv`  Windows: `python -m venv .venv`
+4. Activate the virtual environment: macOS/Linux: `source venv/bin/activate`  Windows: `venv\Scripts\activate`
+5. Install the required Python packages using the provided requirements file: `pip install -r requirements.txt`
 
 ## Configuration
 
