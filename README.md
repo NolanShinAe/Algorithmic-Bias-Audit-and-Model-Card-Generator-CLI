@@ -133,28 +133,38 @@ Algorithmic-Bias-Audit-and-Model-Card-Generator-CLI
 
 ## Configuration
 
+## Usage Instructions 
+Follow the steps below to perform a fairness audit using the command-line interface.
+1. Prepare the input files by ensuring that the required dataset and previously trained machine learning model files are available in their respective directories. Datasets should be placed in the appropriate `data/` directory. Trained models should be available in the `models/` directory.
+2. Review the JSON configuration files in the `config/` directory and update the model metadata, report metadata, and fairness thresholds as needed.
+3. Run the CLI tool by executing the following command from the project root directory: `python audit_cli.py`
+   ### Subcommands & Arguments 
+   #### Preprocess
+            --input INPUT: Path to the input .csv dataset
+            --target TARGET: Name of the target or outcome column to be predicted
+            --protected {PROTECTED...}: List of protected attribute columns, seperated by spaces
+            --id-columns {ID_COLUMNS...}: List of identifier columns to exclude from prediction, seperated by columns
+            --output-dir OUTPUT_DIR: Name of the directory where the output files will be saved
+            --missing-protected {drop, error}: How to handle rows with missing protected attributes
+                   * Drop: Removes rows
+                   * Error: Stops preprocessing
+
+   #### Evaluate
+            --model-dir [MODEL_DIR]: Name of directory containing models and test data
+            --results-dir [RESULTS_DIR]: Name of directory containing fairness evaluation.csv files
+            --thresholds [THRESHOLDS]: Path to a JSON file containing the pass and warning thresholds for fairness metrics
+            --model-metadata [MODEL_METADATA]: Path to a JSON file containing model details
+
+   #### Report
+             --models [MODEL] or {MODELS...}: Name of the models for which PDF reports should be generated. If omitted, reports are generated for all models found in the evaluation results
+             --template [TEMPLATE]: Path to a custom jinja2 HTML template used to format the PDF reports. If omitted, the default report template is used
+
+4. After the audit completes, the tool generates PDF fairness assessment reports and saves the evaluation results in the project directories.
+   * PDF Reports: `reports/`
+   * Fairness Results: `fairness_results/`
+   * The generated reports summarize model performance, fairness metric results, and relevant regulatory framework considerations.
+
 ## Instructions
-Users can run the CLI interface using these subcommands. 
-### Subcommands & Arguments 
-#### Preprocess
-1. --input INPUT: Path to the input .csv dataset
-2. --target TARGET: Name of the target or outcome column to be predicted
-3. --protected {PROTECTED...}: List of protected attribute columns, seperated by spaces
-4. --id-columns {ID_COLUMNS...}: List of identifier columns to exclude from prediction, seperated by columns
-5. --output-dir OUTPUT_DIR: Name of the directory where the output files will be saved
-6. --missing-protected {drop, error}: How to handle rows with missing protected attributes
-   * Drop: Removes rows
-   * Error: Stops preprocessing
-
-#### Evaluate
-7. --model-dir [MODEL_DIR]: Name of directory containing models and test data
-8. --results-dir [RESULTS_DIR]: Name of directory containing fairness evaluation.csv files
-9. --thresholds [THRESHOLDS]: Path to a JSON file containing the pass and warning thresholds for fairness metrics
-10. --model-metadata [MODEL_METADATA]: Path to a JSON file containing model details
-
-#### Report
-11. --models [MODEL] or {MODELS...}: Name of the models for which PDF reports should be generated. If omitted, reports are generated for all models found in the evaluation results
-12. --template [TEMPLATE]: Path to a custom jinja2 HTML template used to format the PDF reports. If omitted, the default report template is used
 
 ## Demo
 
