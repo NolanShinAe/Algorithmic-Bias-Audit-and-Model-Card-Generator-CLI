@@ -134,8 +134,7 @@ Algorithmic-Bias-Audit-and-Model-Card-Generator-CLI
 ## Configuration
 
 ## Instructions
-Users can run the CLI interface in the PyCharm terminal. 
-### Commands:
+Users can run the CLI interface using these commands: 
 ### Preprocessing
 1. --input INPUT: Path to the input .csv dataset
 2. --target TARGET: Name of the target or outcome column to be predicted
