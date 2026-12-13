@@ -49,6 +49,7 @@ the model), the user will see whether the model complies, partially complies, or
 they defined.
 
 ## Project Structure
+```
 Algorithmic-Bias-Audit-and-Model-Card-Generator-CLI
 ├── README.md
 ├── ai_fairness_audit
@@ -100,6 +101,7 @@ Algorithmic-Bias-Audit-and-Model-Card-Generator-CLI
     ├── CSC493-LogisticRegression-fairness-report.pdf
     ├── CSC493-RandomForest-fairness-report.pdf
     └── CSC493-XGBoost-fairness-report.pdf
+```
 
 ## Installation
 
@@ -126,8 +128,3 @@ Fairness Metrics:
   * Measures the difference in both True Positive Rates and False Positive Rates across groups. It ensures the model makes errors at the same rate for everyone—meaning unqualified applicants are not mistakenly approved at a higher rate for one group over another.
     * Ideal score: 0.0 (both accurate approvals and erroneous approvals happen equally across groups).
 
-Features: Key capabilities or highlights so readers can quickly see what the project can do.
-Installation: Copy-paste-ready setup steps, prerequisites, or package manager commands to get the project running locally.
-Configuration: Environment variables, config files, or options needed to customize behavior.
-Visuals or Demos: Screenshots, GIFs, or sample outputs that show the project in action.
-Project Structure or Tech Stack: A brief note on key folders, frameworks, or dependencies—or links to deeper docs and wikis so the README stays scannable.
