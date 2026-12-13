@@ -27,7 +27,8 @@ responsible AI deployment.
 A
  
 ## Features
-B
+This interface allows users to upload their own demographic dataset as well as select their own fairness metrics and thresholds for the dataset of their choosing. Users mainly interact with this app through the PyCharm terminal. First, they have to preprocess the data (remove missing or duplicate values), then train their own models. Afterwards, they can generate reports based off of how many models they used on the dataset. The reports will give them an overview of the models and their performance, then have a results matrix where they can view the models performance on each protected value based on the fairness metrics and thresholds they defined. They can also see individual group-level matrices for each protected attribute. In each matrix (and the overall summary of the model), the user will see whether the model complies, partially complies, or fails to comply to the thresholds they defined.
+
 
 ## Installation
 
