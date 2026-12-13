@@ -135,19 +135,24 @@ Algorithmic-Bias-Audit-and-Model-Card-Generator-CLI
 
 ## Instructions
 Users can run the CLI interface in the PyCharm terminal. 
-Commands:
+### Commands:
+### Preprocessing
 1. --input INPUT: Path to the input .csv dataset
 2. --target TARGET: Name of the target or outcome column to be predicted
 3. --protected {PROTECTED...}: List of protected attribute columns, seperated by spaces
 4. --id-columns {ID_COLUMNS...}: List of identifier columns to exclude from prediction, seperated by columns
 5. --output-dir OUTPUT_DIR: Name of the directory where the output files will be saved
 6. --missing-protected {drop, error}: How to handle rows with missing protected attributes
-  * Drop: Removes rows
-  * Error: Stops preprocessing
+   * Drop: Removes rows
+   * Error: Stops preprocessing
+
+### Model Training 
 7. --model-dir [MODEL_DIR]: Name of directory containing models and test data
 8. --results-dir [RESULTS_DIR]: Name of directory containing fairness evaluation.csv files
 9. --thresholds [THRESHOLDS]: Path to a JSON file containing the pass and warning thresholds for fairness metrics
 10. --model-metadata [MODEL_METADATA]: Path to a JSON file containing model details
+
+### Report Generation
 11. --models [MODEL] or {MODELS...}: Name of the models for which PDF reports should be generated. If omitted, reports are generated for all models found in the evaluation results
 12. --template [TEMPLATE]: Path to a custom jinja2 HTML template used to format the PDF reports. If omitted, the default report template is used
 
