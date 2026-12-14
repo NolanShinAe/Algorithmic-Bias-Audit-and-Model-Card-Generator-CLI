@@ -8,8 +8,10 @@
   * [Project Structure](#project-structure)
   * [Installation](#installation)
   * [Configuration](#configuration)
+      * [Model Metadata example](#example-code-and-description)
+      * [Report Metadata example](#example-code-and-description-1)
+      * [Thresholds example](#example-code-and-description-2)
   * [Usage Instructions](#usage-instructions-)
-  * [Instructions](#instructions)
   * [Demo](#demo)
   * [Definitions](#definitions)
 <!-- TOC -->
@@ -264,7 +266,7 @@ Follow the steps below to perform a fairness audit using the command-line interf
 The following video demonstrates the workflow of the Algorithmic Bias Audit CLI tool, including 
 executing the audit, evaluating model performance, calculating fairness metrics, and generating PDF fairness reports.
 
-[code demo.mov](../../Downloads/code%20demo.mov)
+[project_demo.mov](project_demo.mov)
 
 ## Definitions
 | Feature                      | Definition                                                                                                       |
