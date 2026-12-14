@@ -260,9 +260,11 @@ Follow the steps below to perform a fairness audit using the command-line interf
    * Fairness Results: `fairness_results/`
    * The generated reports summarize model performance, fairness metric results, and relevant regulatory framework considerations.
 
-## Instructions
-
 ## Demo
+The following video demonstrates the workflow of the Algorithmic Bias Audit CLI tool, including 
+executing the audit, evaluating model performance, calculating fairness metrics, and generating PDF fairness reports.
+
+[code_demo.mov](../../Downloads/code_demo.mov)
 
 ## Definitions
 | Feature                      | Definition                                                                                                       |
