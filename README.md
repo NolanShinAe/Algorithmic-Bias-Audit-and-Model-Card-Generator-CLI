@@ -285,4 +285,5 @@ Fairness Metrics:
     * Ideal score: 0.0 (qualified applicants are equally likely to be approved regardless of group).
   * Measures the difference in both True Positive Rates and False Positive Rates across groups. It ensures the model makes errors at the same rate for everyone—meaning unqualified applicants are not mistakenly approved at a higher rate for one group over another.
     * Ideal score: 0.0 (both accurate approvals and erroneous approvals happen equally across groups).  
+
 **Note**: Disparate Impact Ratio and Demographic Parity Ratio are the same and are used interchangeably in this project. 
