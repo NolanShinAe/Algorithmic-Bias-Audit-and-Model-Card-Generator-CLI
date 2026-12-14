@@ -137,6 +137,94 @@ Follow the steps below to download the project and install its dependencies.
 5. Install the required Python packages using the provided requirements file: `pip install -r requirements.txt`
 
 ## Configuration
+The tool uses JSON configuration files located in the `config/` directory to customize model information, report metadata, and fairness assessment thresholds.
+1. Model Metadata (`model_metadata.json`): Stores information about the machine learning models being evaluated, such as their names, model types, and other identifying details.
+#### Example code and description
+```
+"LogisticRegression": {
+    "name": "Logistic Regression",
+    "version": "1.0.0",
+    "architecture": "Logistic Regression",
+    "framework": "scikit-learn",
+    "owner": "Admissions Analytics",
+    "lifecycle": "Evaluation"
+    }
+ ```
+
+| Field        | Description                                          |
+|--------------|------------------------------------------------------|
+| name         | Display name of the machine learning model           |
+| version      | Version identifier of the model                      |
+| architecture | Model architecture or algorithm type                 |
+| framework    | Machine learning framework used to develop the model |
+| owner        | Team or organization responsible for the model       |
+| lifecycle    | Current stage in the model lifecycle                 |
+
+2. Report Metadata (`report_metadata.json`): Contains information displayed in the generated PDF reports, such as the project name, report title, evaluation details, and other relevant metadata.
+#### Example code and description
+```
+{
+  "report_id": "BAA-2026-9328",
+  "report_prefix": "CSC493",
+  "audit_period": "2026 Academic Admissions Cycle",
+  "auditors": ["Aparajita Reddy Gunturu", "Christine Alawode"],
+  "organization": "American University",
+  "report_classification": "Internal",
+  "report_owner": "Admissions Analytics",
+  "task": "Binary classification: admit/do not admit",
+  "favorable_outcome": "admitted = 1",
+  "dataset": {
+    "name": "College Admissions",
+    "records": 1000000,
+    "target": "admission_status"
+    }
+}
+```
+
+| Field                 | Description                                                       |
+|-----------------------|-------------------------------------------------------------------|
+| report_id             | Unique identifier assigned to the report                          |
+| report_prefix         | Prefix used to identify the report                                |
+| audit_period          | Period covered by the fairness assessment                         |
+| auditors              | Individuals responsible for conducting the audit                  |
+| organization          | Organization associated with the assessment                       |
+| report_classification | Classification level of the report                                |
+| report_owner          | Team or department responsible for the report                     |
+| task                  | Machine learning task being evaluated                             |
+| favorable_outcome     | Outcome considered favorable by the assessment                    |
+| dataset               | Contains the dataset name, number of records, and target variable |
+
+3. Fairness Thresholds (`thresholds.json`): Defines the threshold values used to assess model fairness. These thresholds determine how fairness metric results are evaluated and categorized in the generated reports.
+Note: Users should review and adjust the configuration files as needed before running an audit. The JSON structure and accepted values must be maintained to ensure the tool processes the configuration correctly.
+#### Example code and description
+```
+{
+    "Demographic_Parity_Ratio": {
+        "pass_min": 0.80,
+        "warn_min": 0.70
+    },
+    "Demographic_Parity_Difference": {
+        "pass_max": 0.10,
+        "warn_max": 0.20
+    },
+    "Equal_Opportunity_Difference": {
+        "pass_max": 0.05,
+        "warn_max": 0.10
+    },
+    "Equalized_Odds_Difference": {
+        "pass_max": 0.10,
+        "warn_max": 0.20
+    }
+}
+```
+
+| Fairness Metric                     | Passing Threshold | Warning Threshold |
+|-------------------------------------|-------------------|-------------------|
+| Demographic Parity Ratio (DIR)      | >= 0.8            | >= 0.7            |
+| Demographic Parity Difference (DPD) | <= 0.1            | <= 0.2            |
+| Equal Opportunity Difference        | <= 0.05           | <= 0.1            |
+| Equalized Odds Difference           | <= 0.1            | <= 0.2            |
+
 
 ## Usage Instructions 
 Follow the steps below to perform a fairness audit using the command-line interface.
