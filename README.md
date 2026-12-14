@@ -8,6 +8,7 @@
   * [Project Structure](#project-structure)
   * [Installation](#installation)
   * [Configuration](#configuration)
+  * [Usage Instructions](#usage-instructions-)
   * [Instructions](#instructions)
   * [Demo](#demo)
   * [Definitions](#definitions)
@@ -99,10 +100,11 @@ Algorithmic-Bias-Audit-and-Model-Card-Generator-CLI
 │   └── test_split.joblib
 ├── policy_brief
 │   └── Model Comparison Policy Brief.pdf
-└── reports
-    ├── CSC493-LogisticRegression-fairness-report.pdf
-    ├── CSC493-RandomForest-fairness-report.pdf
-    └── CSC493-XGBoost-fairness-report.pdf
+├── reports
+│   ├── CSC493-LogisticRegression-fairness-report.pdf
+│   ├── CSC493-RandomForest-fairness-report.pdf
+│   └── CSC493-XGBoost-fairness-report.pdf
+└── requirements.txt
 ```
 Descriptions of the files and folders in project structure.
 
@@ -127,6 +129,7 @@ Descriptions of the files and folders in project structure.
 | policy_brief/                    | Contains the policy brief presenting the model comparison findings and recommendations.                                      |
 | reports/                         | Stores the generated PDF fairness assessment reports for each model.                                                         |
 | README.md                        | Provides an overview of the project, installation instructions and configuration details.                                    |
+| requirements.txt                 | Lists the Python packages and their version requirements needed to install and run the project.                              |
 
 ## Installation
 Follow the steps below to download the project and install its dependencies.
