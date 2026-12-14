@@ -264,7 +264,7 @@ Follow the steps below to perform a fairness audit using the command-line interf
 The following video demonstrates the workflow of the Algorithmic Bias Audit CLI tool, including 
 executing the audit, evaluating model performance, calculating fairness metrics, and generating PDF fairness reports.
 
-[code_demo.mov](../../Downloads/code_demo.mov)
+
 
 ## Definitions
 | Feature                      | Definition                                                                                                       |
@@ -284,5 +284,5 @@ Fairness Metrics:
   * Equalized Opportunity: Measures the difference in True Positive Rates between groups. It checks whether qualified individuals from different groups have an equal chance of receiving a favorable outcome (ignoring those who shouldn't qualify).
     * Ideal score: 0.0 (qualified applicants are equally likely to be approved regardless of group).
   * Measures the difference in both True Positive Rates and False Positive Rates across groups. It ensures the model makes errors at the same rate for everyone—meaning unqualified applicants are not mistakenly approved at a higher rate for one group over another.
-    * Ideal score: 0.0 (both accurate approvals and erroneous approvals happen equally across groups).
-** Note: Disparate Impact Ratio and Demographic Parity Ratio are the same and are used interchangeably in this project. 
+    * Ideal score: 0.0 (both accurate approvals and erroneous approvals happen equally across groups).  
+**Note**: Disparate Impact Ratio and Demographic Parity Ratio are the same and are used interchangeably in this project. 
