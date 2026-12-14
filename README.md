@@ -266,7 +266,7 @@ Follow the steps below to perform a fairness audit using the command-line interf
 The following video demonstrates the workflow of the Algorithmic Bias Audit CLI tool, including 
 executing the audit, evaluating model performance, calculating fairness metrics, and generating PDF fairness reports.
 
-[project_demo.mov](project_demo.mov)
+[code demo.mov](code%20demo.mov)
 
 ## Definitions
 | Feature                      | Definition                                                                                                       |
