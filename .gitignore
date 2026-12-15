@@ -1,2 +1,4 @@
 models/RandomForest.joblib
-.xml
+.xml\
+.idea
+__pycache__/
