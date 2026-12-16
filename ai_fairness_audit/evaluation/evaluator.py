@@ -5,7 +5,6 @@ Evaluates each model across protected attributes.
 Saves fairness assessment results for render_report.py.
 """
 
-import argparse
 from pathlib import Path
 import joblib
 import pandas as pd
